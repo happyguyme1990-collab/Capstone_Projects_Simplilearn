@@ -1,0 +1,16 @@
+{% extends 'devices/base.html' %}
+{% block title %}Devices | NetPulse{% endblock %}
+{% block content %}
+<section class="page-heading"><div><p class="eyebrow">INVENTORY / DEVICES</p><h1>Device inventory</h1><p class="muted">Search and filter the current device records.</p></div><a class="button primary" href="{{ device_add_url }}">＋ Add Device</a></section>
+<form class="filters" method="get" action="{% url 'device_list' %}">
+  <label class="search-box">Search<input type="search" name="search" value="{{ search }}" placeholder="Name, ID, IP or location"></label>
+  <label>Device type<select name="device_type"><option value="">All types</option>{% for value,label in device_types %}<option value="{{ value }}" {% if selected_type == value %}selected{% endif %}>{{ label }}</option>{% endfor %}</select></label>
+  <label>Status<select name="status"><option value="">All statuses</option>{% for value,label in statuses %}<option value="{{ value }}" {% if selected_status == value %}selected{% endif %}>{{ label }}</option>{% endfor %}</select></label>
+  <button class="button primary" type="submit">Apply filters</button><a class="button secondary" href="{% url 'device_list' %}">Clear</a>
+</form>
+<section class="table-card"><div class="table-heading"><div><h2>Devices</h2><p>{{ devices|length }} matching record{{ devices|length|pluralize }}</p></div></div>
+{% if devices %}<div class="table-scroll"><table><thead><tr><th>Device ID</th><th>Name</th><th>Type</th><th>IP address</th><th>Status</th><th>Location</th><th>Created</th></tr></thead><tbody>
+{% for device in devices %}<tr><td class="code">{{ device.device_id }}</td><td>{{ device.device_name }}</td><td>{{ device.device_type }}</td><td class="code">{{ device.ip_address }}</td><td><span class="status {{ device.status|lower }}">{{ device.status }}</span></td><td>{{ device.location }}</td><td>{{ device.created_at|date:'M j, Y H:i' }}</td></tr>{% endfor %}
+</tbody></table></div>{% else %}<div class="empty">No devices match these filters.</div>{% endif %}
+</section>
+{% endblock %}
